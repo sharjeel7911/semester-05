@@ -3,9 +3,12 @@
 ## info
 - lab-03
 - lab-06
+- lab-2ndlastfrommid
+- mid code 
 
 ## os
-- lab-02.08
+
 
 # prog
-- week-04
+- week-04 activity
+- week-09 activity
