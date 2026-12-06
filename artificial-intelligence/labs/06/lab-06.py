@@ -1,33 +1,29 @@
 # %%
-import heapq
-
-graph = {}
+from heapq import heappop, heappush
 
 
-def ucs(start, goal):
-    # (cost, node, path), heap breaks ties alphabetically
-    frontier = [(0, start, [start])]
-    best = {start: 0}
-    explored = []
+def ucs(graph: dict, start: str, goal: str) -> tuple[list, int] | None:
+    queue = [(0, [start])]
+    visited = set()
 
-    while frontier:
-        cost, node, path = heapq.heappop(frontier)
-        if node in explored:  # stale entry, already expanded cheaper
-            continue
+    while queue:
+        cost, path = heappop(queue)
+        node = path[-1]
 
-        explored.append(node)
         if node == goal:
-            print("Explored order:", explored)
-            return cost, path
+            return path, cost
 
-        for nb, w in graph[node].items():
-            new_cost = cost + w
-            if nb not in explored and new_cost < best.get(nb, float("inf")):
-                best[nb] = new_cost
-                heapq.heappush(frontier, (new_cost, nb, path + [nb]))
+        if node not in visited:
+            visited.add(node)
 
-    print("Explored order:", explored)
-    return float("inf"), None
+            # for neighbor, weight in graph.get(node, []):
+            for neighbor, weight in graph.get(node, {}).items():
+                if neighbor not in visited:
+                    heappush(queue, (cost + weight, path + [neighbor]))
+    return None
+
+
+# ====================================================================================================
 
 
 def ucs_all(start):
