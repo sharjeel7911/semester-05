@@ -46,7 +46,7 @@ int main() {
 
 	// ====================================================================================================
 
-	Employee* emp4 = (Employee*)malloc(sizeof(Employee));
+	Employee* emp4 = malloc(sizeof(Employee));
 	if (emp4 == NULL) {
 		printf("Memory allocation failed\n");
 		return 1;
@@ -73,7 +73,7 @@ int main() {
 	printf("Enter employee name: ");
 	char temp_name[100];
 	scanf("%s", temp_name);
-	emp5.name = (char*)malloc(strlen(temp_name) + 1);
+	emp5.name = malloc(strlen(temp_name) + 1);
 	if (emp5.name == NULL) {
 		printf("Memory allocation failed\n");
 		return 1;
@@ -86,7 +86,7 @@ int main() {
 
 	// ====================================================================================================
 
-	EmployeePtr* emp6 = (EmployeePtr*)malloc(sizeof(EmployeePtr));
+	EmployeePtr* emp6 = malloc(sizeof(EmployeePtr));
 	if (emp6 == NULL) {
 		printf("Memory allocation failed\n");
 		return 1;
@@ -99,7 +99,7 @@ int main() {
 	printf("Enter employee 6 name: ");
 	scanf("%99s", temp_name);  // Reuse temp buffer
 
-	emp6->name = (char*)malloc(strlen(temp_name) + 1);
+	emp6->name = malloc(strlen(temp_name) + 1);
 	if (emp6->name == NULL) {
 		printf("Memory allocation failed\n");
 		free(emp6);

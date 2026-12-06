@@ -7,25 +7,23 @@ Expected Output: Final Result: 5
 */
 
 #include <stdio.h>
-#include <stdlib.h>
 
 int main() {
-    int arr[10] = {};
+	int arr[10] = {};
 
-    printf("Enter 10 integers.\n");
-    for (int i = 0; i < 10; i++) {
-        scanf("%d", &arr[i]);
-    }
+	printf("Enter 10 integers.\n");
+	for (int i = 0; i < 10; i++) {
+		scanf("%d", &arr[i]);
+	}
 
-    int result = 0;
-    for (int i = 0; i < 10; i++) {
-        if (arr[i] % 2 == 0) {
-            result += arr[i];
-        }
-        else {
-            result -= arr[i];
-        }
-    }
-    printf("Final Result: %d\n", result);
-    return 0;
+	int result = 0;
+	for (int i = 0; i < 10; i++) {
+		if (arr[i] % 2 == 0) {
+			result += arr[i];
+		} else {
+			result -= arr[i];
+		}
+	}
+	printf("Final Result: %d\n", result);
+	return 0;
 }

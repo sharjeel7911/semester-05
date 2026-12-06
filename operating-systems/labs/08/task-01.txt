@@ -1,0 +1,2 @@
+1. cat Mid.txt
+2. mv exam.txt exams.txt

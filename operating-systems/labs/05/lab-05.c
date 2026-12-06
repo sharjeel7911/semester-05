@@ -13,8 +13,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#define READ 0
-#define WRITE 1
+#define r 0
+#define w 1
 
 int find_sum(const int* arr, int n) {
 	int sum = 0;
@@ -51,10 +51,10 @@ int main(int argc, char** argv) {
 		arr[i] = atoi(argv[i + 1]);
 	}
 
-	int pfd_p_to_c1[2], pfd_c1_to_p[2];
-	int pfd_p_to_c2[2], pfd_c2_to_p[2];
+	int fd1[2], fd2[2];
+	int fd3[2], fd4[2];
 
-	if (pipe(pfd_p_to_c1) == -1 || pipe(pfd_c1_to_p) == -1 || pipe(pfd_p_to_c2) == -1 || pipe(pfd_c2_to_p) == -1) {
+	if (pipe(fd1) == -1 || pipe(fd2) == -1 || pipe(fd3) == -1 || pipe(fd4) == -1) {
 		perror("Pipe creation failed");
 		free(arr);
 		return 1;
@@ -82,27 +82,27 @@ int main(int argc, char** argv) {
 	// ==================== PARENT PROCESS ====================
 	if (pid_1 > 0 && pid_2 > 0) {
 		// Close read ends for parent-to-child pipes
-		close(pfd_p_to_c1[READ]);
-		close(pfd_p_to_c2[READ]);
+		close(fd1[r]);
+		close(fd3[r]);
 
 		// Close write ends for child-to-parent pipes
-		close(pfd_c1_to_p[WRITE]);
-		close(pfd_c2_to_p[WRITE]);
+		close(fd2[w]);
+		close(fd4[w]);
 
 		// Send full array to both child processes
-		write(pfd_p_to_c1[WRITE], arr, n * sizeof(int));
-		close(pfd_p_to_c1[WRITE]);
+		write(fd1[w], arr, n * sizeof(int));
+		close(fd1[w]);
 
-		write(pfd_p_to_c2[WRITE], arr, n * sizeof(int));
-		close(pfd_p_to_c2[WRITE]);
+		write(fd3[w], arr, n * sizeof(int));
+		close(fd3[w]);
 
 		// Read sum from Child 1 and min from Child 2
 		int sum = 0, min_val = 0;
-		read(pfd_c1_to_p[READ], &sum, sizeof(int));
-		close(pfd_c1_to_p[READ]);
+		read(fd2[r], &sum, sizeof(int));
+		close(fd2[r]);
 
-		read(pfd_c2_to_p[READ], &min_val, sizeof(int));
-		close(pfd_c2_to_p[READ]);
+		read(fd4[r], &min_val, sizeof(int));
+		close(fd4[r]);
 
 		// Reap children
 		wait(NULL);
@@ -119,25 +119,25 @@ int main(int argc, char** argv) {
 	// ==================== CHILD 01 (Calculates Sum) ====================
 	if (pid_1 == 0) {
 		// Close Child 2 pipes completely
-		close(pfd_p_to_c2[READ]);
-		close(pfd_p_to_c2[WRITE]);
-		close(pfd_c2_to_p[READ]);
-		close(pfd_c2_to_p[WRITE]);
+		close(fd3[r]);
+		close(fd3[w]);
+		close(fd4[r]);
+		close(fd4[w]);
 
 		// Close unused ends for Child 1
-		close(pfd_p_to_c1[WRITE]);
-		close(pfd_c1_to_p[READ]);
+		close(fd1[w]);
+		close(fd2[r]);
 
 		// Receive array from parent
-		read(pfd_p_to_c1[READ], arr, n * sizeof(int));
-		close(pfd_p_to_c1[READ]);
+		read(fd1[r], arr, n * sizeof(int));
+		close(fd1[r]);
 
 		// Calculate sum
 		int sum = find_sum(arr, n);
 
 		// Send sum back to parent
-		write(pfd_c1_to_p[WRITE], &sum, sizeof(int));
-		close(pfd_c1_to_p[WRITE]);
+		write(fd2[w], &sum, sizeof(int));
+		close(fd2[w]);
 
 		free(arr);
 		exit(0);
@@ -146,25 +146,25 @@ int main(int argc, char** argv) {
 	// ==================== CHILD 02 (Calculates Min) ====================
 	if (pid_2 == 0) {
 		// Close Child 1 pipes completely
-		close(pfd_p_to_c1[READ]);
-		close(pfd_p_to_c1[WRITE]);
-		close(pfd_c1_to_p[READ]);
-		close(pfd_c1_to_p[WRITE]);
+		close(fd1[r]);
+		close(fd1[w]);
+		close(fd2[r]);
+		close(fd2[w]);
 
 		// Close unused ends for Child 2
-		close(pfd_p_to_c2[WRITE]);
-		close(pfd_c2_to_p[READ]);
+		close(fd3[w]);
+		close(fd4[r]);
 
 		// Receive array from parent
-		read(pfd_p_to_c2[READ], arr, n * sizeof(int));
-		close(pfd_p_to_c2[READ]);
+		read(fd3[r], arr, n * sizeof(int));
+		close(fd3[r]);
 
 		// Calculate minimum
 		int min_val = find_min(arr, n);
 
 		// Send min back to parent
-		write(pfd_c2_to_p[WRITE], &min_val, sizeof(int));
-		close(pfd_c2_to_p[WRITE]);
+		write(fd4[w], &min_val, sizeof(int));
+		close(fd4[w]);
 
 		free(arr);
 		exit(0);
