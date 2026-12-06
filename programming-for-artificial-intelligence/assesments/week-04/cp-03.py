@@ -99,9 +99,7 @@ for batch in batcher:
 from collections.abc import Iterator
 
 
-def stream_sensor_data(
-    signal_readings: list[float], threshold: float = 50.0
-) -> Iterator[tuple[int, float, str]]:
+def stream_sensor_data(signal_readings: list, threshold: float = 50.0) -> Iterator:
     for index, reading in enumerate(signal_readings):
         if reading > threshold:
             yield (index, reading, "ANOMALY")
@@ -109,9 +107,7 @@ def stream_sensor_data(
             yield (index, reading, "NORMAL")
 
 
-def filter_anomalies(
-    generator_stream: Iterator[tuple[int, float, str]],
-) -> Iterator[tuple[int, float, str]]:
+def filter_anomalies(generator_stream: Iterator) -> Iterator:
     for record in generator_stream:
         if record[2] == "ANOMALY":
             yield record
@@ -131,7 +127,7 @@ for anomaly in anomalies:
 from collections.abc import Callable
 
 
-def create_feature_scaler(min_val: float, max_val: float) -> Callable[[float], float]:
+def create_feature_scaler(min_val: float, max_val: float) -> Callable:
     def scale(x: float) -> float:
         return (x - min_val) / (max_val - min_val)
 
@@ -139,9 +135,9 @@ def create_feature_scaler(min_val: float, max_val: float) -> Callable[[float], f
 
 
 # Create two independent scalers
-age_scaler: Callable[[float], float] = create_feature_scaler(min_val=18, max_val=65)
+age_scaler = create_feature_scaler(min_val=18, max_val=65)
 
-grade_scaler: Callable[[float], float] = create_feature_scaler(min_val=0, max_val=20)
+grade_scaler = create_feature_scaler(min_val=0, max_val=20)
 
 # Call the scaler functions
 print("Scaled age:", age_scaler(30))
@@ -162,9 +158,9 @@ from functools import wraps
 from typing import Any
 
 
-def validate_and_time(func: Callable[..., Any]) -> Callable[..., Any]:
+def validate_and_time(func: Callable) -> Callable:
     @wraps(func)
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
+    def wrapper(*args, **kwargs) -> Any:
         # Validation: reject negative numeric arguments
         for value in (*args, *kwargs.values()):
             if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -182,14 +178,14 @@ def validate_and_time(func: Callable[..., Any]) -> Callable[..., Any]:
                         raise ValueError("Negative input parameters are not allowed.")
 
         # Start timer
-        start_time: float = time.perf_counter()
+        start_time = time.perf_counter()
 
         # Execute the original function
-        result: Any = func(*args, **kwargs)
+        result = func(*args, **kwargs)
 
         # Stop timer and print elapsed time
-        end_time: float = time.perf_counter()
-        elapsed_ms: float = (end_time - start_time) * 1000
+        end_time = time.perf_counter()
+        elapsed_ms = (end_time - start_time) * 1000
 
         print(f"Execution time: {elapsed_ms:.4f} ms")
 
@@ -199,7 +195,7 @@ def validate_and_time(func: Callable[..., Any]) -> Callable[..., Any]:
 
 
 @validate_and_time
-def compute_batch_loss(predictions: list[float], targets: list[float]) -> float:
+def compute_batch_loss(predictions: list, targets: list) -> float:
     if len(predictions) != len(targets):
         raise ValueError("Predictions and targets must have equal lengths.")
 

@@ -76,9 +76,7 @@ def timer(func: callable) -> callable:
 
     @wraps(func)
     def wrapper(*args, **kwargs):
-        start_time = (
-            time.perf_counter()
-        )  # perf_counter() captures the most precise time available
+        start_time = time.perf_counter()
         result = func(*args, **kwargs)
         end_time = time.perf_counter() - start_time
         print(f"\nTime taken to find records: {end_time:.4f} seconds")
